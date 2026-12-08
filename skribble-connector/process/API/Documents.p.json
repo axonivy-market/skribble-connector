@@ -168,7 +168,7 @@
         "response" : {
           "entity" : {
             "type" : "tools.jackson.databind.JsonNode",
-            "code" : "out.content = result.get(\"content\").asText();"
+            "code" : "out.content = result.get(\"content\").asString();"
           }
         }
       },
@@ -254,7 +254,7 @@
         "response" : {
           "entity" : {
             "type" : "tools.jackson.databind.JsonNode",
-            "code" : "out.content = result.get(\"content\").asText();"
+            "code" : "out.content = result.get(\"content\").asString();"
           }
         }
       },

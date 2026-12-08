@@ -37,10 +37,10 @@ public class SkribbleAuthFeature implements Feature {
         return;
       }
 
-      var sessionToken = Ivy.session().getAttribute(SKRIBBLE_AUTH_SESSION_TOKEN).toString();
-      Ivy.log().info(sessionToken);
-
-      if (sessionToken != null) {
+      var attributeValue = Ivy.session().getAttribute(SKRIBBLE_AUTH_SESSION_TOKEN);
+      String sessionToken = null;
+      if (attributeValue != null) {
+        sessionToken = attributeValue.toString();
         var decoded = new JWT().decodeJwt(sessionToken);
         var expiry = decoded.getExpiresAtAsInstant();
         if (expiry.isBefore(Instant.now())) {
