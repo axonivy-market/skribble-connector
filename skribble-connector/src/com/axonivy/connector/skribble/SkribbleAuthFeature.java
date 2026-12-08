@@ -3,20 +3,19 @@ package com.axonivy.connector.skribble;
 import java.io.IOException;
 import java.time.Instant;
 
-import javax.ws.rs.Priorities;
-import javax.ws.rs.client.ClientRequestContext;
-import javax.ws.rs.client.ClientRequestFilter;
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.Feature;
-import javax.ws.rs.core.FeatureContext;
-import javax.ws.rs.core.MediaType;
+import jakarta.ws.rs.Priorities;
+import jakarta.ws.rs.client.ClientRequestContext;
+import jakarta.ws.rs.client.ClientRequestFilter;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.Feature;
+import jakarta.ws.rs.core.FeatureContext;
+import jakarta.ws.rs.core.MediaType;
 
 import com.auth0.jwt.JWT;
 import com.skribble.api.v2.client.AccessLoginBody;
 
-import ch.ivyteam.ivy.application.IApplication;
 import ch.ivyteam.ivy.environment.Ivy;
-import ch.ivyteam.ivy.rest.client.FeatureConfig;
+import ch.ivyteam.ivy.rest.client.feature.FeatureConfig;
 
 public class SkribbleAuthFeature implements Feature {
 
@@ -38,9 +37,10 @@ public class SkribbleAuthFeature implements Feature {
         return;
       }
 
-      var sessionToken = (String) IApplication.current().getAttribute(SKRIBBLE_AUTH_SESSION_TOKEN);
-
-      if (sessionToken != null) {
+      var attributeValue = Ivy.session().getAttribute(SKRIBBLE_AUTH_SESSION_TOKEN);
+      String sessionToken = null;
+      if (attributeValue != null) {
+        sessionToken = attributeValue.toString();
         var decoded = new JWT().decodeJwt(sessionToken);
         var expiry = decoded.getExpiresAtAsInstant();
         if (expiry.isBefore(Instant.now())) {
@@ -50,14 +50,14 @@ public class SkribbleAuthFeature implements Feature {
 
       if (sessionToken == null) {
         sessionToken = login(ctxt);
-        IApplication.current().setAttribute(SKRIBBLE_AUTH_SESSION_TOKEN, sessionToken);
+        Ivy.session().setAttribute(SKRIBBLE_AUTH_SESSION_TOKEN, sessionToken);
       }
       ctxt.getHeaders().putSingle("Authorization", "Bearer " + sessionToken);
     }
 
     private String login(ClientRequestContext ctxt) {
 
-      var config = new FeatureConfig(ctxt.getConfiguration(), SkribbleAuthFeature.class);
+      var config = FeatureConfig.of(ctxt.getConfiguration(), SkribbleAuthFeature.class);
       String key = config.readMandatory("AUTH.key");
 
       var login = new AccessLoginBody();
