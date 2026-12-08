@@ -14,9 +14,8 @@ import jakarta.ws.rs.core.MediaType;
 import com.auth0.jwt.JWT;
 import com.skribble.api.v2.client.AccessLoginBody;
 
-import ch.ivyteam.ivy.application.app.Application;
 import ch.ivyteam.ivy.environment.Ivy;
-import ch.ivyteam.ivy.rest.client.FeatureConfig;
+import ch.ivyteam.ivy.rest.client.feature.FeatureConfig;
 
 public class SkribbleAuthFeature implements Feature {
 
@@ -38,7 +37,8 @@ public class SkribbleAuthFeature implements Feature {
         return;
       }
 
-      var sessionToken = (String) Application.current().getAttribute(SKRIBBLE_AUTH_SESSION_TOKEN);
+      var sessionToken = Ivy.session().getAttribute(SKRIBBLE_AUTH_SESSION_TOKEN).toString();
+      Ivy.log().info(sessionToken);
 
       if (sessionToken != null) {
         var decoded = new JWT().decodeJwt(sessionToken);
@@ -50,14 +50,14 @@ public class SkribbleAuthFeature implements Feature {
 
       if (sessionToken == null) {
         sessionToken = login(ctxt);
-        Application.current().setAttribute(SKRIBBLE_AUTH_SESSION_TOKEN, sessionToken);
+        Ivy.session().setAttribute(SKRIBBLE_AUTH_SESSION_TOKEN, sessionToken);
       }
       ctxt.getHeaders().putSingle("Authorization", "Bearer " + sessionToken);
     }
 
     private String login(ClientRequestContext ctxt) {
 
-      var config = new FeatureConfig(ctxt.getConfiguration(), SkribbleAuthFeature.class);
+      var config = FeatureConfig.of(ctxt.getConfiguration(), SkribbleAuthFeature.class);
       String key = config.readMandatory("AUTH.key");
 
       var login = new AccessLoginBody();
